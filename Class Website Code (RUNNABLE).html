@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classroom Economy</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #ddd6fe 100%);
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    
+    .center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    
+    .home-card {
+      max-width: 400px;
+      width: 100%;
+    }
+    
+    h1, h2, h3 {
+      color: #1f2937;
+    }
+    
+    h1 { font-size: 2rem; margin-bottom: 32px; text-align: center; }
+    h2 { font-size: 1.5rem; margin-bottom: 16px; }
+    h3 { font-size: 1.25rem; margin-bottom: 12px; }
+    
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .btn-blue { background: #3b82f6; color: white; }
+    .btn-blue:hover:not(:disabled) { background: #2563eb; }
+    
+    .btn-indigo { background: #6366f1; color: white; }
+    .btn-indigo:hover:not(:disabled) { background: #4f46e5; }
+    
+    .btn-green { background: #10b981; color: white; }
+    .btn-green:hover:not(:disabled) { background: #059669; }
+    
+    .btn-red { background: #ef4444; color: white; }
+    .btn-red:hover:not(:disabled) { background: #dc2626; }
+    
+    .btn-gray { background: #6b7280; color: white; }
+    .btn-gray:hover:not(:disabled) { background: #4b5563; }
+    
+    .btn-purple { background: #8b5cf6; color: white; }
+    .btn-purple:hover:not(:disabled) { background: #7c3aed; }
+    
+    .btn-yellow { background: #fef3c7; color: #92400e; border: 2px solid #fbbf24; }
+    .btn-yellow:hover { background: #fde68a; }
+    
+    .btn-light { background: #f3f4f6; color: #1f2937; }
+    .btn-light:hover { background: #e5e7eb; }
+    
+    .btn-full { width: 100%; }
+    .btn-large { padding: 16px 24px; font-size: 1.25rem; }
+    
+    .space-y { display: flex; flex-direction: column; gap: 16px; }
+    
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+    
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    
+    .flex {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    .balance {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #10b981;
+      margin-bottom: 16px;
+    }
+    
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 400px;
+      width: 100%;
+    }
+    
+    .shop-item {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+    }
+    
+    .shop-item h4 {
+      font-size: 1.125rem;
+      margin-bottom: 8px;
+    }
+    
+    .price {
+      color: #6b7280;
+      margin-bottom: 12px;
+    }
+    
+    .price-old {
+      text-decoration: line-through;
+      margin-right: 8px;
+    }
+    
+    .price-sale {
+      color: #10b981;
+      font-weight: bold;
+    }
+    
+    .border-t {
+      border-top: 1px solid #e5e7eb;
+      padding-top: 16px;
+      margin-top: 16px;
+    }
+    
+    .text-sm {
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+    
+    .text-center {
+      text-align: center;
+    }
+    
+    .admin-badge {
+      font-size: 0.875rem;
+      color: #92400e;
+    }
+    
+    .purchase-summary {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+    }
+    
+    .purchase-summary h4 {
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    
+    .purchase-summary .details {
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+    
+    .purchase-summary .total {
+      text-align: right;
+    }
+    
+    .purchase-summary .amount {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: #10b981;
+    }
+    
+    @media (max-width: 768px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    // Simple app state management
+    const App = {
+      currentView: 'home',
+      selectedClass: null,
+      loggedInUser: null,
+      selectedAccount: null,
+      showLogin: false,
+      loginPassword: '',
+      
+      // Admin states
+      editingItem: null,
+      newItem: { name: '', price: 0, discount: 0 },
+      moneyToGive: '',
+      selectedUserForMoney: null,
+      setAllBalance: '',
+      newStudentName: '',
+      selectedUserToRemove: null,
+      
+      // Data
+      data: null,
+      purchaseHistory: null,
+      
+      init() {
+        this.loadData();
+        this.render();
+      },
+      
+      loadData() {
+        const savedData = localStorage.getItem('classroomEconomyData');
+        const savedHistory = localStorage.getItem('classroomEconomyHistory');
+        
+        this.data = savedData ? JSON.parse(savedData) : this.initializeData();
+        this.purchaseHistory = savedHistory ? JSON.parse(savedHistory) : { '7T': [], '7D': [] };
+      },
+      
+      saveData() {
+        localStorage.setItem('classroomEconomyData', JSON.stringify(this.data));
+        localStorage.setItem('classroomEconomyHistory', JSON.stringify(this.purchaseHistory));
+      },
+      
+      initializeData() {
+        const createUsers = (prefix) => {
+          const students = Array.from({ length: 23 }, (_, i) => ({
+            id: `${prefix}-user-${i + 1}`,
+            name: `Student ${i + 1}`,
+            password: 'password',
+            balance: 100,
+            isAdmin: false
+          }));
+          
+          const admin = {
+            id: `${prefix}-admin`,
+            name: 'Administrator',
+            password: 'admin1',
+            bypassPassword: 'bypassNRO',
+            balance: 0,
+            isAdmin: true
+          };
+          
+          return [...students, admin];
+        };
+        
+        return {
+          '7T': {
+            users: createUsers('7T'),
+            shop: [
+              { id: 'item1', name: 'Homework Pass', price: 50, discount: 0 },
+              { id: 'item2', name: 'Extra Credit', price: 100, discount: 0 }
+            ]
+          },
+          '7D': {
+            users: createUsers('7D'),
+            shop: [
+              { id: 'item1', name: 'Homework Pass', price: 50, discount: 0 },
+              { id: 'item2', name: 'Extra Credit', price: 100, discount: 0 }
+            ]
+          }
+        };
+      },
+      
+      handleClassSelect(className) {
+        this.selectedClass = className;
+        this.currentView = 'accounts';
+        this.render();
+      },
+      
+      handleAccountClick(user) {
+        this.selectedAccount = user;
+        this.showLogin = true;
+        this.loginPassword = '';
+        this.render();
+      },
+      
+      handleLogin() {
+        if (!this.selectedAccount || !this.selectedClass) return;
+        
+        const isPasswordCorrect = this.loginPassword === this.selectedAccount.password;
+        const isBypassCorrect = this.selectedAccount.isAdmin && this.loginPassword === this.selectedAccount.bypassPassword;
+        
+        if (isPasswordCorrect || isBypassCorrect) {
+          this.loggedInUser = this.selectedAccount;
+          this.currentView = this.selectedAccount.isAdmin ? 'admin' : 'user';
+          this.showLogin = false;
+          this.loginPassword = '';
+          this.render();
+        } else {
+          alert('Incorrect password');
+        }
+      },
+      
+      handleLogout() {
+        this.loggedInUser = null;
+        this.currentView = 'home';
+        this.selectedClass = null;
+        this.selectedAccount = null;
+        this.render();
+      },
+      
+      handlePasswordChange(newPassword) {
+        if (!this.loggedInUser || !this.selectedClass) return;
+        
+        this.data[this.selectedClass].users = this.data[this.selectedClass].users.map(u =>
+          u.id === this.loggedInUser.id ? { ...u, password: newPassword } : u
+        );
+        
+        this.loggedInUser.password = newPassword;
+        this.saveData();
+        alert('Password changed successfully!');
+        this.render();
+      },
+      
+      handleNameChange(newName) {
+        if (!this.loggedInUser || !this.selectedClass || !newName.trim()) return;
+        
+        this.data[this.selectedClass].users = this.data[this.selectedClass].users.map(u =>
+          u.id === this.loggedInUser.id ? { ...u, name: newName } : u
+        );
+        
+        this.loggedInUser.name = newName;
+        this.saveData();
+        alert('Name changed successfully!');
+        this.render();
+      },
+      
+      handleGiveMoney() {
+        if (!this.selectedUserForMoney || !this.moneyToGive) return;
+        
+        const amount = parseFloat(this.moneyToGive);
+        if (isNaN(amount)) {
+          alert('Please enter a valid number');
+          return;
+        }
+        
+        this.data[this.selectedClass].users = this.data[this.selectedClass].users.map(u =>
+          u.id === this.selectedUserForMoney ? { ...u, balance: u.balance + amount } : u
+        );
+        
+        this.moneyToGive = '';
+        this.selectedUserForMoney = null;
+        this.saveData();
+        alert('Money added successfully!');
+        this.render();
+      },
+      
+      handleSetAllBalances() {
+        const amount = parseFloat(this.setAllBalance);
+        if (isNaN(amount)) {
+          alert('Please enter a valid number');
+          return;
+        }
+        
+        this.data[this.selectedClass].users = this.data[this.selectedClass].users.map(u =>
+          u.isAdmin ? u : { ...u, balance: amount }
+        );
+        
+        this.setAllBalance = '';
+        this.saveData();
+        alert(`All student balances set to ${amount}!`);
+        this.render();
+      },
+      
+      handleAddStudent() {
+        if (!this.newStudentName.trim()) {
+          alert('Please enter a student name');
+          return;
+        }
+        
+        const newStudent = {
+          id: `${this.selectedClass}-user-${Date.now()}`,
+          name: this.newStudentName,
+          password: 'password',
+          balance: 100,
+          isAdmin: false
+        };
+        
+        this.data[this.selectedClass].users.push(newStudent);
+        this.newStudentName = '';
+        this.saveData();
+        alert(`Student "${newStudent.name}" added successfully!`);
+        this.render();
+      },
+      
+      handleRemoveStudent() {
+        if (!this.selectedUserToRemove) {
+          alert('Please select a student to remove');
+          return;
+        }
+        
+        const userToRemove = this.data[this.selectedClass].users.find(u => u.id === this.selectedUserToRemove);
+        
+        if (confirm(`Are you sure you want to remove ${userToRemove.name}?`)) {
+          this.data[this.selectedClass].users = this.data[this.selectedClass].users.filter(u => u.id !== this.selectedUserToRemove);
+          this.selectedUserToRemove = null;
+          this.saveData();
+          alert('Student removed successfully!');
+          this.render();
+        }
+      },
+      
+      handleAddItem() {
+        if (!this.newItem.name || this.newItem.price <= 0) {
+          alert('Please enter valid item details');
+          return;
+        }
+        
+        this.data[this.selectedClass].shop.push({
+          ...this.newItem,
+          id: `item-${Date.now()}`
+        });
+        
+        this.newItem = { name: '', price: 0, discount: 0 };
+        this.saveData();
+        this.render();
+      },
+      
+      handleUpdateItem(itemId, updates) {
+        this.data[this.selectedClass].shop = this.data[this.selectedClass].shop.map(item =>
+          item.id === itemId ? { ...item, ...updates } : item
+        );
+        this.editingItem = null;
+        this.saveData();
+        this.render();
+      },
+      
+      handleDeleteItem(itemId) {
+        this.data[this.selectedClass].shop = this.data[this.selectedClass].shop.filter(item => item.id !== itemId);
+        this.saveData();
+        this.render();
+      },
+      
+      handlePurchase(item) {
+        const finalPrice = item.price * (1 - item.discount / 100);
+        
+        if (this.loggedInUser.balance < finalPrice) {
+          alert('Insufficient balance!');
+          return;
+        }
+        
+        this.data[this.selectedClass].users = this.data[this.selectedClass].users.map(u =>
+          u.id === this.loggedInUser.id ? { ...u, balance: u.balance - finalPrice } : u
+        );
+        
+        this.purchaseHistory[this.selectedClass].push({
+          id: `purchase-${Date.now()}`,
+          userId: this.loggedInUser.id,
+          userName: this.loggedInUser.name,
+          itemName: item.name,
+          price: finalPrice,
+          timestamp: new Date().toLocaleString()
+        });
+        
+        this.loggedInUser.balance -= finalPrice;
+        this.saveData();
+        alert(`Successfully purchased ${item.name}!`);
+        this.render();
+      },
+      
+      render() {
+        const app = document.getElementById('app');
+        
+        if (this.currentView === 'home') {
+          app.innerHTML = this.renderHome();
+        } else if (this.currentView === 'accounts') {
+          app.innerHTML = this.renderAccounts();
+        } else if (this.currentView === 'user') {
+          app.innerHTML = this.renderUser();
+        } else if (this.currentView === 'admin') {
+          app.innerHTML = this.renderAdmin();
+        }
+        
+        this.attachEventListeners();
+      },
+      
+      renderHome() {
+        return `
+          <div class="center">
+            <div class="card home-card">
+              <h1>Classroom Economy</h1>
+              <div class="space-y">
+                <button class="btn btn-blue btn-full btn-large" onclick="App.handleClassSelect('7T')">7T</button>
+                <button class="btn btn-indigo btn-full btn-large" onclick="App.handleClassSelect('7D')">7D</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+      
+      renderAccounts() {
+        const users = this.data[this.selectedClass].users;
+        
+        return `
+          <div class="container">
+            <div class="card">
+              <div class="flex-between">
+                <h2>Select Account - ${this.selectedClass}</h2>
+                <button class="btn btn-gray" onclick="App.currentView='home'; App.render();">Back</button>
+              </div>
+              <div class="grid grid-2">
+                ${users.map(user => `
+                  <button 
+                    class="btn ${user.isAdmin ? 'btn-yellow' : 'btn-light'} text-left"
+                    onclick="App.handleAccountClick(${JSON.stringify(user).replace(/"/g, '&quot;')})"
+                  >
+                    <div style="font-weight: 600;">${user.name}</div>
+                    ${user.isAdmin ? '<div class="admin-badge">Administrator</div>' : ''}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+          ${this.showLogin ? this.renderLoginModal() : ''}
+        `;
+      },
+      
+      renderLoginModal() {
+        return `
+          <div class="modal">
+            <div class="modal-content">
+              <h3>Login - ${this.selectedAccount.name}</h3>
+              <input 
+                type="password" 
+                id="loginPasswordInput"
+                placeholder="Enter password"
+                value="${this.loginPassword}"
+              />
+              <div class="flex">
+                <button class="btn btn-blue" style="flex: 1;" onclick="App.handleLogin()">Login</button>
+                <button class="btn btn-gray" style="flex: 1;" onclick="App.showLogin=false; App.loginPassword=''; App.render();">Cancel</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+      
+      renderUser() {
+        const currentUserData = this.data[this.selectedClass].users.find(u => u.id === this.loggedInUser.id);
+        const shop = this.data[this.selectedClass].shop;
+        
+        return `
+          <div class="container">
+            <div class="card">
+              <div class="flex-between">
+                <h2>Welcome, ${currentUserData.name}</h2>
+                <button class="btn btn-red" onclick="App.handleLogout()">Logout</button>
+              </div>
+              <div class="balance">$${currentUserData.balance.toFixed(2)}</div>
+              <div class="border-t space-y">
+                <div>
+                  <h3>Change Name</h3>
+                  <input type="text" id="newNameInput" placeholder="New name" />
+                  <button class="btn btn-blue" onclick="App.handleNameChange(document.getElementById('newNameInput').value); document.getElementById('newNameInput').value='';">Change Name</button>
+                </div>
+                <div>
+                  <h3>Change Password</h3>
+                  <input type="password" id="newPasswordInput" placeholder="New password" />
+                  <button class="btn btn-blue" onclick="App.handlePasswordChange(document.getElementById('newPasswordInput').value); document.getElementById('newPasswordInput').value='';">Change Password</button>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card">
+              <h3>🛒 Shop</h3>
+              <div class="grid grid-2">
+                ${shop.map(item => {
+                  const finalPrice = item.price * (1 - item.discount / 100);
+                  const canAfford = currentUserData.balance >= finalPrice;
+                  return `
+                    <div class="shop-item">
+                      <h4>${item.name}</h4>
+                      <div class="price">
+                        ${item.discount > 0 ? `
+                          <span class="price-old">$${item.price}</span>
+                          <span class="price-sale">$${finalPrice.toFixed(2)} (${item.discount}% off)</span>
+                        ` : `<span style="font-weight: bold;">$${item.price}</span>`}
+                      </div>
+                      <button 
+                        class="btn ${canAfford ? 'btn-blue' : 'btn-gray'} btn-full"
+                        ${!canAfford ? 'disabled' : ''}
+                        onclick="App.handlePurchase(${JSON.stringify(item).replace(/"/g, '&quot;')})"
+                      >
+                        Purchase
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+      
+      renderAdmin() {
+        const users = this.data[this.selectedClass].users.filter(u => !u.isAdmin);
+        const shop = this.data[this.selectedClass].shop;
+        const purchases = this.purchaseHistory[this.selectedClass];
+        
+        const purchaseSummary = purchases.reduce((acc, purchase) => {
+          const key = `${purchase.userName}|||${purchase.itemName}`;
+          if (!acc[key]) {
+            acc[key] = {
+              userName: purchase.userName,
+              itemName: purchase.itemName,
+              count: 0,
+              totalSpent: 0
+            };
+          }
+          acc[key].count++;
+          acc[key].totalSpent += purchase.price;
+          return acc;
+        }, {});
+        
+        const summaryArray = Object.values(purchaseSummary);
+        
+        return `
+          <div class="container">
+            <div class="card">
+              <div class="flex-between">
+                <h2>Admin Panel - ${this.selectedClass}</h2>
+                <button class="btn btn-red" onclick="App.handleLogout()">Logout</button>
+              </div>
+              <div class="border-t space-y">
+                <div>
+                  <h3>Change Admin Name</h3>
+                  <input type="text" id="adminNameInput" placeholder="New name" />
+                  <button class="btn btn-blue" onclick="App.handleNameChange(document.getElementById('adminNameInput').value); document.getElementById('adminNameInput').value='';">Change Name</button>
+                </div>
+                <div>
+                  <h3>Change Admin Password</h3>
+                  <input type="password" id="adminPasswordInput" placeholder="New password" />
+                  <button class="btn btn-blue" onclick="App.handlePasswordChange(document.getElementById('adminPasswordInput').value); document.getElementById('adminPasswordInput').value='';">Change Password</button>
+                </div>
+              </div>
+            </div>
+            
+            <div class="grid grid-2">
+              <div class="card">
+                <h3>Give Money to Student</h3>
+                <select id="selectedUserForMoney" onchange="App.selectedUserForMoney=this.value">
+                  <option value="">Select Student</option>
+                  ${users.map(user => `
+                    <option value="${user.id}">${user.name} (Balance: $${user.balance})</option>
+                  `).join('')}
+                </select>
+                <input type="number" id="moneyToGiveInput" placeholder="Amount to add" value="${this.moneyToGive}" oninput="App.moneyToGive=this.value" />
+                <button class="btn btn-green btn-full" onclick="App.handleGiveMoney()">Give Money</button>
+                
+                <div class="border-t">
+                  <h3>Set All Student Balances</h3>
+                  <input type="number" id="setAllBalanceInput" placeholder="Set balance for all students" value="${this.setAllBalance}" oninput="App.setAllBalance=this.value" />
+                  <button class="btn btn-purple btn-full" onclick="App.handleSetAllBalances()">Set All Balances</button>
+                </div>
+              </div>
+              
+              <div class="card">
+                <h3>Add Shop Item</h3>
+                <input type="text" id="newItemName" placeholder="Item name" value="${this.newItem.name}" oninput="App.newItem.name=this.value" />
+                <input type="number" id="newItemPrice" placeholder="Price" value="${this.newItem.price}" oninput="App.newItem.price=parseFloat(this.value)||0" />
+                <input type="number" id="newItemDiscount" placeholder="Discount %" value="${this.newItem.discount}" oninput="App.newItem.discount=parseFloat(this.value)||0" />
+                <button class="btn btn-blue btn-full" onclick="App.handleAddItem()">➕ Add Item</button>
+              </div>
+            </div>
+            
+            <div class="grid grid-2">
+              <div class="card">
+                <h3>Add Student</h3>
+                <input type="text" id="newStudentNameInput" placeholder="Student name" value="${this.newStudentName}" oninput="App.newStudentName=this.value" />
+                <button class="btn btn-green btn-full" onclick="App.handleAddStudent()">➕ Add Student</button>
+                <p class="text-sm">Default password: "password", Default balance: $100</p>
+              </div>
+              
+              <div class="card">
+                <h3>Remove Student</h3>
+                <select id="selectedUserToRemove" onchange="App.selectedUserToRemove=this.value">
+                  <option value="">Select Student to Remove</option>
+                  ${users.map(user => `
+                    <option value="${user.id}">${user.name}</option>
+                  `).join('')}
+                </select>
+                <button class="btn btn-red btn-full" onclick="App.handleRemoveStudent()">🗑️ Remove Student</button>
+              </div>
+            </div>
+            
+            <div class="card">
+              <h3>Current Shop Items</h3>
+              <div class="space-y">
+                ${shop.map(item => `
+                  <div class="shop-item">
+                    ${this.editingItem === item.id ? `
+                      <div class="space-y">
+                        <input type="text" id="editName-${item.id}" value="${item.name}" placeholder="Name" />
+                        <input type="number" id="editPrice-${item.id}" value="${item.price}" placeholder="Price" />
+                        <input type="number" id="editDiscount-${item.id}" value="${item.discount}" placeholder="Discount %" />
+                        <div class="flex">
+                          <button class="btn btn-green" style="flex:1" onclick="App.handleUpdateItem('${item.id}', {
+                            name: document.getElementById('editName-${item.id}').value,
+                            price: parseFloat(document.getElementById('editPrice-${item.id}').value),
+                            discount: parseFloat(document.getElementById('editDiscount-${item.id}').value)
+                          })">💾 Save</button>
+                          <button class="btn btn-gray" style="flex:1" onclick="App.editingItem=null; App.render();">❌ Cancel</button>
+                        </div>
+                      </div>
+                    ` : `
+                      <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                          <h4>${item.name}</h4>
+                          <p class="text-sm">$${item.price} ${item.discount > 0 ? `(${item.discount}% off)` : ''}</p>
+                        </div>
+                        <div class="flex">
+                          <button class="btn btn-blue" onclick="App.editingItem='${item.id}'; App.render();">✏️</button>
+                          <button class="btn btn-red" onclick="App.handleDeleteItem('${item.id}')">🗑️</button>
+                        </div>
+                      </div>
+                    `}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            
+            <div class="card">
+              <h3>Purchase History</h3>
+              ${summaryArray.length > 0 ? `
+                <div class="space-y">
+                  ${summaryArray.map(summary => `
+                    <div class="purchase-summary">
+                      <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                          <h4>${summary.userName}</h4>
+                          <p class="details">${summary.itemName} x${summary.count}</p>
+                        </div>
+                        <div class="total">
+                          <p class="amount">${summary.totalSpent.toFixed(2)}</p>
+                          <p class="text-sm">Total spent</p>
+                        </div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : '<p class="text-sm text-center">No purchases yet</p>'}
+            </div>
+          </div>
+        `;
+      },
+      
+      attachEventListeners() {
+        const loginInput = document.getElementById('loginPasswordInput');
+        if (loginInput) {
+          loginInput.addEventListener('input', (e) => {
+            this.loginPassword = e.target.value;
+          });
+          loginInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') this.handleLogin();
+          });
+          loginInput.focus();
+        }
+      }
+    };
+    
+    // Initialize app when DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => App.init());
+    } else {
+      App.init();
+    }
+  </script>
+</body>
+</html>
